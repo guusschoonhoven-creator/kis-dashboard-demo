@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIS-Dashboard COPD-Ketenzorg</title>
+  <style>
+    :root{
+      --bg:#f7f7f4; --card:#ffffff; --line:#e2e8f0; --text:#0f172a; --muted:#64748b;
+      --blue:#1d4ed8; --blueSoft:#dbeafe; --red:#b91c1c; --redSoft:#fee2e2;
+      --beige:#f6eadb; --black:#050505;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);font-family:Segoe UI,system-ui,Arial,sans-serif;color:var(--text)}
+    .topbar{height:92px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 34px;gap:20px}
+    .top-icon,.tiny-icon{width:22px;height:22px;border:1.5px solid #64748b;border-radius:3px;display:inline-block}
+    .title{font-size:29px;font-weight:600;white-space:nowrap}.title span{color:var(--blue)}
+    .badge-demo{margin-left:auto;margin-right:auto;background:#dbeafe;color:#1e3a8a;border-radius:999px;padding:9px 32px;font-size:19px;font-weight:600}
+    .user{display:flex;align-items:center;gap:14px;font-size:20px;white-space:nowrap}
+    .avatar{width:52px;height:52px;border-radius:50%;background:#bfdbfe;display:flex;align-items:center;justify-content:center;color:#1e3a8a;font-weight:700}
+    .layout{display:flex;min-height:calc(100vh - 92px)}
+    aside{width:355px;background:#050505;color:white;padding:38px 22px;flex-shrink:0}
+    .section{font-size:18px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin:0 0 12px 6px;color:rgba(255,255,255,.84)}
+    .sidebtn{width:100%;display:flex;align-items:center;gap:24px;background:#050505;color:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:16px 24px;margin:7px 0;text-align:left;font-size:19px;font-weight:650;cursor:pointer}
+    .sidebtn:hover,.sidebtn.active{color:white;border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.08)}
+    .sidebtn .square{width:16px;height:16px;border:1.4px solid rgba(255,255,255,.55);border-radius:2px;flex-shrink:0}
+    main{flex:1;padding:28px 34px;overflow:auto}
+    .patient-card{background:white;border:1px solid var(--line);border-radius:18px;padding:26px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:0 2px 5px rgba(15,23,42,.03)}
+    .patient-card h1{margin:0;font-size:31px;font-weight:600}.patient-card p{margin:4px 0;color:#334155;font-size:20px}
+    .chips{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+    .chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:8px 14px;font-size:15px;white-space:nowrap}.chip.beige{background:var(--beige);color:#5c3b18}.chip.red{background:var(--redSoft);color:#7f1d1d}.chip.blue{background:#dbeafe;color:#1e3a8a}.chip.gray{background:#f1f5f9;color:#475569}
+    .fev{background:#dbeafe;color:#1e3a8a;border-radius:14px;padding:10px 24px;font-size:20px;font-weight:700;line-height:1.1;text-align:left}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0}.tab{background:white;border:1px solid #cbd5e1;border-radius:12px;padding:14px 22px;min-width:150px;font-size:18px;cursor:pointer}.tab.active{border-color:#475569;box-shadow:0 2px 5px rgba(15,23,42,.08);font-weight:650}
+    .card{background:white;border:1px solid var(--line);border-radius:18px;padding:26px 30px;box-shadow:0 2px 5px rgba(15,23,42,.03)}.card h2{margin:0 0 18px;font-size:26px;font-weight:600}.muted{color:var(--muted)}
+    .history-item{padding:16px 0;border-bottom:1px solid var(--line)}.history-item:last-child{border-bottom:none}.history-item .event{font-size:20px}.history-item .date{font-size:18px;color:var(--muted);margin-top:2px}
+    .footer-note{display:flex;align-items:center;gap:12px;font-size:17px;color:#334155;margin-top:18px}.check{width:16px;height:16px;border:1.4px solid #475569;border-radius:2px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}.metric{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:18px}.metric .label{color:#64748b;font-size:14px}.metric .value{font-size:28px;font-weight:700;margin-top:4px}.metric .note{color:#64748b;font-size:14px;margin-top:2px}
+    .gordon-row{width:100%;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;text-align:left;cursor:pointer}.gordon-head{display:flex;align-items:center;gap:14px}.domain{width:240px;font-size:16px;font-weight:600}.bar-bg{height:10px;flex:1;background:#e2e8f0;border-radius:999px;overflow:hidden}.bar{height:100%;border-radius:999px}.score{width:28px;text-align:right;font-weight:800}.note-box{background:white;border-radius:12px;margin-top:10px;padding:12px;color:#475569}
+    label{display:block;font-size:14px;font-weight:650;color:#334155;margin-bottom:6px}input,textarea,select{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:12px;font-size:16px;background:white;font-family:inherit}textarea{min-height:115px;resize:vertical}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:16px}.btn{background:#1d4ed8;color:white;border:none;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:700;cursor:pointer}.btn:hover{background:#1e40af}
+    .list{margin-top:24px;display:flex;flex-direction:column;gap:10px}.list-item{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:15px;cursor:pointer}.list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.list-title{font-weight:700}.small{font-size:14px;color:#64748b;margin-top:4px}.done .list-title{text-decoration:line-through;color:#94a3b8}
+    .privacy{margin-top:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px;color:rgba(255,255,255,.78);font-size:14px;line-height:1.5}
+
+    .login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#f7f7f4 0%,#dbeafe 100%);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px}
+    .login-card{width:min(460px,100%);background:white;border:1px solid var(--line);border-radius:24px;padding:34px;box-shadow:0 18px 50px rgba(15,23,42,.16)}
+    .login-logo{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+    .login-logo-mark{width:52px;height:52px;border-radius:16px;background:#dbeafe;color:#1e3a8a;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+    .login-title{font-size:28px;font-weight:750;line-height:1.1}
+    .login-title span{color:#1d4ed8}
+    .login-subtitle{color:#64748b;line-height:1.5;margin:10px 0 24px}
+    .login-field{margin-bottom:14px}
+    .login-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 18px;font-size:14px;color:#64748b}
+    .login-btn{width:100%;border:0;border-radius:14px;background:#1d4ed8;color:white;padding:14px 18px;font-size:17px;font-weight:750;cursor:pointer}
+    .login-btn:hover{background:#1e40af}
+    .login-hint{margin-top:18px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;padding:12px 14px;color:#475569;font-size:14px;line-height:1.5}
+    .login-error{display:none;margin-top:12px;border-radius:12px;background:#fee2e2;color:#7f1d1d;padding:10px 12px;font-size:14px}
+    .logout-btn{border:1px solid #cbd5e1;background:white;color:#334155;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer}
+    .logout-btn:hover{background:#f8fafc}
+    .access-warning{margin-bottom:18px;border:1px solid #fcd34d;background:#fffbeb;color:#78350f;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.45}
+    .role-box{margin:0 22px 18px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;color:rgba(255,255,255,.84);font-size:14px;line-height:1.45}
+    .sidebtn.disabled{opacity:.38;cursor:not-allowed}
+
+    @media(max-width:900px){.layout{flex-direction:column}aside{width:100%;min-height:auto}.patient-card{flex-direction:column;align-items:flex-start}.badge-demo{display:none}.user{font-size:15px}.title{font-size:22px}}
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-logo-mark">KIS</div>
+        <div class="login-title">KIS-Dashboard<br><span>COPD-Ketenzorg</span></div>
+      </div>
+      <div class="login-subtitle">
+        Log in als stakeholder. De huisarts is één van de stakeholders, maar heeft in deze demo bredere inzage en meer functies dan de overige disciplines.
+      </div>
+
+      <div class="login-field">
+        <label>Gebruikersnaam</label>
+        <input id="loginUser" placeholder="Laat leeg en kies hieronder een stakeholderrol" autocomplete="username">
+      </div>
+      <div class="login-field">
+        <label>Stakeholderrol</label>
+        <select id="loginRole">
+          <option value="huisarts" selected>Huisarts — brede inzage en extra functies</option>
+          <option value="longzorg">Longzorg — disciplinegebonden toegang</option>
+          <option value="fysiotherapie">Fysiotherapie — disciplinegebonden toegang</option>
+          <option value="dietetiek">Diëtetiek — disciplinegebonden toegang</option>
+          <option value="psychologie">Psychologie — disciplinegebonden toegang</option>
+        </select>
+      </div>
+
+      <div class="login-field">
+        <label>Wachtwoord</label>
+        <input id="loginPass" type="password" value="demo123" autocomplete="current-password">
+      </div>
+
+      <div class="login-row">
+        <label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:500">
+          <input id="rememberLogin" type="checkbox" style="width:auto"> Ingelogd blijven in deze browser
+        </label>
+        <span>Demo</span>
+      </div>
+
+      <button class="login-btn" onclick="login()">Inloggen</button>
+      <div id="loginError" class="login-error">Onjuiste combinatie. Gebruik een demo-gebruikersnaam of kies een stakeholderrol. Wachtwoord: demo123.</div>
+
+      <div class="login-hint">
+        <strong>Demo-logins:</strong><br>
+        <strong>huisarts</strong> — brede inzage en extra functies<br>
+        <strong>longzorg</strong>, <strong>fysiotherapie</strong>, <strong>dietetiek</strong>, <strong>psychologie</strong> — disciplinegebonden toegang<br>
+        Wachtwoord: <strong>demo123</strong><br><br>Tip: laat het veld gebruikersnaam leeg en kies een stakeholderrol om het verschil goed te testen.
+      </div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <span class="top-icon"></span>
+    <div class="title">KIS-Dashboard <span>COPD-Ketenzorg</span></div>
+    <div class="badge-demo">Demo-omgeving</div>
+    <div class="user"><div class="avatar">JV</div><span id="currentUserLabel">Dr. J. Visser — Huisarts</span><button class="logout-btn" onclick="logout()">Uitloggen</button><span class="tiny-icon"></span></div>
+  </header>
+  <div class="layout">
+    <aside>
+      <div id="roleBox" class="role-box"></div>
+      <div class="section">Discipline</div>
+      <div id="disciplineButtons"></div>
+      <div style="height:28px"></div>
+      <div class="section">Systeem</div>
+      <button class="sidebtn" id="ideasBtn"><span class="square"></span>Ideeënbox</button>
+      <button class="sidebtn" id="privacyBtn"><span class="square"></span>Privacy/AVG ↗</button>
+      <div id="privacyBox" class="privacy" style="display:none"><strong>Demo privacy</strong><br>In een echte implementatie horen autorisatie per discipline, logging, minimale gegevensweergave en AVG/NEN 7510-borging te worden ingericht.</div>
+    </aside>
+    <main>
+      <section class="patient-card">
+        <div><h1>de Wit, A. (fictief)</h1><p>♂ 68 jaar · BSN: 999-DEMO ·</p><p>COPD GOLD III</p></div>
+        <div class="chips"><span class="chip beige"><span class="check"></span>Allergie: penicilline</span><span class="chip red">⚠ Hoog risico exacerbatie</span><div class="fev">FEV1:<br>42%</div></div>
+      </section>
+      <nav class="tabs" id="tabs"></nav>
+      <section id="content"></section>
+    </main>
+  </div>
+<script>
+
+const USERS = {
+  huisarts: { roleId:"huisarts", label:"Dr. J. Visser — Huisarts", access:"breed" },
+  longzorg: { roleId:"longzorg", label:"Longzorg — disciplinegebruiker", access:"eigen" },
+  fysiotherapie: { roleId:"fysiotherapie", label:"Fysiotherapie — disciplinegebruiker", access:"eigen" },
+  dietetiek: { roleId:"dietetiek", label:"Diëtetiek — disciplinegebruiker", access:"eigen" },
+  psychologie: { roleId:"psychologie", label:"Psychologie — disciplinegebruiker", access:"eigen" }
+};
+
+function currentUser(){
+  const key = localStorage.getItem("kis_user") || "huisarts";
+  return USERS[key] || USERS.huisarts;
+}
+
+function applyUserAccess(){
+  const user = currentUser();
+  const label = document.getElementById("currentUserLabel");
+  if(label) label.textContent = user.label;
+  if(typeof state !== "undefined"){
+    if(user.access === "eigen" && state.discipline !== user.roleId){
+      state.discipline = user.roleId;
+    }
+    if(user.access === "eigen" && ["Gordon-domeinen","Taken","Ideeënbox"].includes(state.tab)){
+      state.tab = "Geschiedenis";
+    }
+  }
+}
+
+function login(){
+  const typedUser = document.getElementById("loginUser").value.trim().toLowerCase();
+  const selectedRole = document.getElementById("loginRole") ? document.getElementById("loginRole").value : "huisarts";
+  const pass = document.getElementById("loginPass").value;
+  const remember = document.getElementById("rememberLogin").checked;
+  const userKey = typedUser && USERS[typedUser] ? typedUser : selectedRole;
+
+  if(USERS[userKey] && pass === "demo123"){
+    localStorage.setItem("kis_user", userKey);
+    if(remember) localStorage.setItem("kis_logged_in","true");
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("loginError").style.display = "none";
+    applyUserAccess();
+    render();
+  } else {
+    document.getElementById("loginError").style.display = "block";
+  }
+}
+
+function logout(){
+  localStorage.removeItem("kis_logged_in");
+  localStorage.removeItem("kis_user");
+  document.getElementById("loginPass").value = "";
+  document.getElementById("loginScreen").style.display = "flex";
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  if(localStorage.getItem("kis_logged_in") === "true"){
+    document.getElementById("loginScreen").style.display = "none";
+  }
+});
+
+const disciplines = [
+  {id:"longzorg",label:"Longzorg",historyTitle:"Medische geschiedenis — longzorg",overview:[["FEV1","42%","GOLD III"],["SpO₂","91%","Onder streefwaarde"],["Exacerbaties","3","Afgelopen jaar"],["Risico","Hoog","Alert actief"]],history:[["Exacerbatie behandeld — ziekenhuisopname 5 dgn","14 mrt 2025"],["Spirometrie: FEV1 42%, FVC 61%","12 feb 2025"],["Start longrevalidatie-programma","5 jan 2025"],["Diagnose COPD GOLD III gesteld","8 sep 2024"]]},
+  {id:"fysiotherapie",label:"Fysiotherapie",historyTitle:"Medische geschiedenis — fysiotherapie",overview:[["6MWT","210m","Lage belastbaarheid"],["MRC","3/5","Dyspnoe"],["Sessies","2x/wk","Actief"],["Status","Lopend","Revalidatie"]],history:[["Voortgang longrevalidatie: 6MWT 210m","12 mei 2025"],["Herstart programma na exacerbatie","21 mrt 2025"],["Baseline 6MWT: 250m","1 feb 2025"],["Start longrevalidatie-programma","5 jan 2025"]]},
+  {id:"dietetiek",label:"Diëtetiek",historyTitle:"Medische geschiedenis — diëtetiek",overview:[["Gewicht","71 kg","↓ 4 kg / 6 wk"],["BMI","21.4","Grensgebied"],["FFMI","16.2","Spiermassa laag"],["Intake","Open","Inplannen"]],history:[["Verwijzing diëtetiek aangevraagd","12 mei 2025"],["Gewicht 71 kg — daling zichtbaar","12 mei 2025"],["Gewicht 73 kg — lichte daling","1 feb 2025"],["Baseline gewicht: 75 kg","1 dec 2024"]]},
+  {id:"psychologie",label:"Psychologie",historyTitle:"Medische geschiedenis — psychologie",overview:[["Coping","Matig","Begeleiding nodig"],["Angst","Aanwezig","Bij dyspnoe"],["Steun","Ja","Mantelzorger"],["Status","Advies","Nog niet actief"]],history:[["Angst voor benauwdheid besproken","12 mei 2025"],["Psychologische begeleiding aanbevolen","20 mrt 2025"],["Stress & coping kwetsbaar gescoord","1 mrt 2025"],["Mantelzorger betrokken bij begeleiding","15 jan 2025"]]},
+  {id:"huisarts",label:"Huisarts",historyTitle:"Medische geschiedenis — huisarts",overview:[["Consulten","8x","Afgelopen jaar"],["Vaccinatie","2024","Up-to-date"],["BP","138/84","Acceptabel"],["Ketenzorg","Actief","COPD"]],history:[["Telefonisch contact — toename klachten","10 mei 2025"],["Controle na ziekenhuisopname exacerbatie","20 mrt 2025"],["Jaarcontrole ketenzorg COPD","15 jan 2025"],["Doorverwijzing longarts vastgelegd","8 sep 2024"]]},
+];
+const tabs = ["Overzicht","Gordon-domeinen","Geschiedenis","Communicatie","Taken"];
+const gordon = [
+ ["Gezondheidsbeleving",3,"Hoog risico","Rookhistorie en therapietrouw vragen aandacht."],
+ ["Voeding & metabolisme",2,"Hoog risico","Gewichtsverlies van 4 kg in 6 weken."],
+ ["Uitscheiding",7,"Stabiel","Geen bijzonderheden."],
+ ["Activiteit & beweging",3,"Aandacht","MRC dyspnoe graad 3 en beperkte loopafstand."],
+ ["Slaap & rust",4,"Aandacht","Nachtelijke benauwdheid/hypoxemie gemeld."],
+ ["Cognitie & waarneming",8,"Stabiel","Geen cognitieve beperkingen bekend."],
+ ["Zelfbeleving",4,"Aandacht","Angst voor benauwdheid aanwezig."],
+ ["Rollen & relaties",6,"Stabiel","Mantelzorger aanwezig."],
+ ["Seksualiteit & reproductie",7,"Stabiel","Geen actuele hulpvraag."],
+ ["Stress & coping",3,"Hoog risico","Coping vraagt begeleiding."],
+ ["Waarden & levensovertuiging",6,"Stabiel","Geen bezwaren tegen behandeling."]
+];
+let state = {
+  discipline:"longzorg", tab:"Geschiedenis",
+  messages: JSON.parse(localStorage.getItem("kis_messages") || "null") || [{from:"Huisarts",to:"Longzorg",subject:"Saturatiedaling bij thuismonitoring",message:"SpO₂ blijft rond 91%. Graag beoordeling of longzorg het beleid wil herzien.",date:"12 mei 2025",status:"In behandeling"}],
+  tasks: JSON.parse(localStorage.getItem("kis_tasks") || "null") || [{task:"Zuurstoftherapie herzien bij SpO₂ 91%",owner:"Longzorg",priority:"Urgent",deadline:"2025-05-20",createdBy:"Huisarts",done:false},{task:"Diëtetiek-intake plannen vanwege gewichtsverlies",owner:"Diëtetiek",priority:"Hoog",deadline:"2025-05-22",createdBy:"Longzorg",done:false}],
+  ideas: JSON.parse(localStorage.getItem("kis_ideas") || "null") || [{text:"Maak de belangrijkste COPD-alerts direct zichtbaar bovenaan het dashboard.",category:"Gebruiksvriendelijkheid",impact:"Hoog",submittedBy:"POH",date:"10 mei 2025",status:"In behandeling"},{text:"Voeg een snelkoppeling toe naar taaktoewijzing vanuit elk risicosignaal.",category:"Taakverdeling",impact:"Middel",submittedBy:"Huisarts",date:"8 mei 2025",status:"Open"}],
+  openGordon: 0
+};
+function save(){localStorage.setItem("kis_messages",JSON.stringify(state.messages));localStorage.setItem("kis_tasks",JSON.stringify(state.tasks));localStorage.setItem("kis_ideas",JSON.stringify(state.ideas));}
+function d(){return disciplines.find(x=>x.id===state.discipline)}
+function chip(text,tone="gray"){return `<span class="chip ${tone}">${text}</span>`}
+function renderShell(){
+  applyUserAccess();
+  const user = currentUser();
+  const isHuisarts = user.access === "breed";
+
+  document.getElementById("disciplineButtons").innerHTML = disciplines.map(x=>{
+    const allowed = isHuisarts || x.id === user.roleId;
+    const cls = `sidebtn ${state.discipline===x.id?'active':''} ${allowed?'':'disabled'}`;
+    const click = allowed
+      ? `state.discipline='${x.id}';state.tab='Geschiedenis';render()`
+      : `alert('Deze stakeholder heeft alleen toegang tot de eigen discipline. De huisarts heeft in deze demo bredere inzage.')`;
+    const extra = allowed ? "" : " 🔒";
+    return `<button class="${cls}" onclick="${click}"><span class="square"></span>${x.label}${extra}</button>`;
+  }).join("");
+
+  const visibleTabs = isHuisarts ? tabs : ["Overzicht","Geschiedenis","Communicatie"];
+  document.getElementById("tabs").innerHTML = visibleTabs.map(t=>`<button class="tab ${state.tab===t?'active':''}" onclick="state.tab='${t}';render()">${t}</button>`).join("");
+
+  document.getElementById("ideasBtn").className = `sidebtn ${state.tab==="Ideeënbox"?"active":""} ${isHuisarts?"":"disabled"}`;
+
+  const roleBox = document.getElementById("roleBox");
+  if(roleBox){
+    roleBox.innerHTML = isHuisarts
+      ? "<strong>Rol: Huisarts</strong><br>Brede inzage: alle disciplines, Gordon, taken en ideeënbox."
+      : `<strong>Rol: ${user.label}</strong><br>Beperkte toegang: alleen eigen discipline, overzicht, geschiedenis en communicatie.`;
+  }
+}
+function renderOverview(){
+  return `<div class="card"><h2>Actueel overzicht — ${d().label.toLowerCase()}</h2><div class="grid">${d().overview.map(m=>`<div class="metric"><div class="label">${m[0]}</div><div class="value">${m[1]}</div><div class="note">${m[2]}</div></div>`).join("")}</div><div style="margin-top:18px" class="chip red">⚠ Demo met fictieve patiëntdata</div></div>`;
+}
+function renderHistory(){
+  return `<div class="card"><h2>${d().historyTitle}</h2>${d().history.map(h=>`<div class="history-item"><div class="event">${h[0]}</div><div class="date">${h[1]}</div></div>`).join("")}<div class="footer-note"><span class="check"></span>Toegang beperkt tot discipline: <strong>${d().label}</strong> · Conform AVG/NEN 7510</div></div>`;
+}
+function renderGordon(){
+  return `<div class="card"><h2>Gordon-domeinen</h2><p class="muted">Klik op een leefregel voor toelichting.</p>${gordon.map((x,i)=>{let color=x[1]<=3?'#dc2626':x[1]===4?'#d97706':'#16a34a';return `<button class="gordon-row" onclick="state.openGordon=${state.openGordon===i?-1:i};render()"><div class="gordon-head"><div class="domain">${x[0]}</div><div class="bar-bg"><div class="bar" style="width:${x[1]*10}%;background:${color}"></div></div><div class="score" style="color:${color}">${x[1]}</div>${chip(x[2],x[1]<=3?'red':'gray')}</div>${state.openGordon===i?`<div class="note-box">${x[3]}</div>`:''}</button>`}).join("")}</div>`;
+}
+function renderCommunication(){
+  return `<div class="card"><h2>Bericht aan ketenpartner</h2><p class="muted">Simuleer communicatie tussen disciplines.</p><div class="form-grid"><div><label>Naar discipline</label><select id="msgTo">${disciplines.map(x=>`<option>${x.label}</option>`).join("")}</select></div><div><label>Onderwerp</label><input id="msgSubject" value="Vraag over COPD-zorgplan"></div></div><label>Bericht</label><textarea id="msgText" placeholder="Bijv. Kunnen jullie meekijken naar de saturatiedaling?"></textarea><button class="btn" onclick="sendMessage()">Bericht verzenden</button><div class="list"><h2>Berichtenoverzicht</h2>${state.messages.map(m=>`<div class="list-item"><div class="list-head"><div class="list-title">${m.subject}</div>${chip(m.status,'blue')}</div><div class="small">Van ${m.from} naar ${m.to} · ${m.date}</div><div style="margin-top:8px">${m.message}</div></div>`).join("")}</div></div>`;
+}
+function sendMessage(){let txt=document.getElementById("msgText").value.trim(); if(!txt)return; state.messages.unshift({from:d().label,to:document.getElementById("msgTo").value,subject:document.getElementById("msgSubject").value,message:txt,date:"vandaag",status:"Nieuw"}); save(); render();}
+function renderTasks(){
+  return `<div class="card"><h2>Actiepunt toewijzen</h2><p class="muted">Maak een taak aan voor een discipline.</p><label>Actiepunt</label><input id="taskText" placeholder="Bijv. Inhalatietechniek opnieuw beoordelen"><div class="form-grid" style="margin-top:16px"><div><label>Verantwoordelijke</label><select id="taskOwner">${disciplines.map(x=>`<option>${x.label}</option>`).join("")}</select></div><div><label>Prioriteit</label><select id="taskPriority"><option>Laag</option><option>Normaal</option><option>Hoog</option><option>Urgent</option></select></div><div><label>Deadline</label><input type="date" id="taskDeadline" value="2025-05-20"></div></div><button class="btn" onclick="addTask()">Taak toevoegen</button><div class="list"><h2>Openstaande taken</h2>${state.tasks.map((t,i)=>`<div class="list-item ${t.done?'done':''}" onclick="state.tasks[${i}].done=!state.tasks[${i}].done;save();render()"><div class="list-head"><div class="list-title">${t.task}</div>${chip(t.priority,(t.priority==='Hoog'||t.priority==='Urgent')?'red':'gray')}</div><div class="small">Voor ${t.owner} · deadline ${t.deadline} · aangemaakt door ${t.createdBy}</div><div class="small">Status: ${t.done?'Afgerond':'Open'} — klik om te wijzigen</div></div>`).join("")}</div></div>`;
+}
+function addTask(){let txt=document.getElementById("taskText").value.trim(); if(!txt)return; state.tasks.unshift({task:txt,owner:document.getElementById("taskOwner").value,priority:document.getElementById("taskPriority").value,deadline:document.getElementById("taskDeadline").value,createdBy:d().label,done:false}); save(); render();}
+function renderIdeas(){
+  return `<div class="card"><h2>Ideeënbox</h2><p class="muted">Verzamel verbeterpunten voor het KIS-dashboard.</p><div class="form-grid"><div><label>Categorie</label><select id="ideaCat"><option>Gebruiksvriendelijkheid</option><option>Communicatie</option><option>Taakverdeling</option><option>Privacy/AVG</option><option>Medische inhoud</option><option>Technische koppeling</option></select></div><div><label>Verwachte impact</label><select id="ideaImpact"><option>Laag</option><option selected>Middel</option><option>Hoog</option></select></div></div><label>Verbeteridee of feedback</label><textarea id="ideaText" placeholder="Bijv. Voeg een knop toe waarmee de huisarts direct een actiepunt naar de POH kan sturen."></textarea><button class="btn" onclick="addIdea()">Idee indienen</button><div class="list"><h2>Ingediende ideeën</h2>${state.ideas.map((it,i)=>`<div class="list-item" onclick="nextIdeaStatus(${i})"><div class="list-head"><div class="list-title">${it.text}</div>${chip(it.status,it.status==='In behandeling'?'beige':it.status==='Opgelost'?'blue':'gray')}</div><div class="small">Categorie: ${it.category} · Impact: ${it.impact} · Door: ${it.submittedBy} · ${it.date}</div><div class="small">Klik om status te wijzigen.</div></div>`).join("")}</div></div>`;
+}
+function addIdea(){let txt=document.getElementById("ideaText").value.trim(); if(!txt)return; state.ideas.unshift({text:txt,category:document.getElementById("ideaCat").value,impact:document.getElementById("ideaImpact").value,submittedBy:d().label,date:"vandaag",status:"Open"}); save(); render();}
+function nextIdeaStatus(i){const order=["Open","In behandeling","Opgelost"]; state.ideas[i].status=order[(order.indexOf(state.ideas[i].status)+1)%order.length]; save(); render();}
+document.getElementById("ideasBtn").onclick=()=>{
+  if(currentUser().access !== "breed"){
+    alert("Alleen de huisarts heeft in deze demo toegang tot de volledige Ideeënbox en verbeterfuncties.");
+    return;
+  }
+  state.tab="Ideeënbox";
+  render();
+};
+document.getElementById("privacyBtn").onclick=()=>{const p=document.getElementById("privacyBox");p.style.display=p.style.display==="none"?"block":"none"};
+function accessNotice(){
+  const user = currentUser();
+  if(user.access === "breed"){
+    return `<div class="access-warning"><strong>Ingelogd als huisarts:</strong> de huisarts is een stakeholder binnen het zorgteam, maar heeft in deze demo bredere inzage en extra functies, zoals discipline-overstijgend meekijken, taken toewijzen en verbeterideeën beheren.</div>`;
+  }
+  return `<div class="access-warning"><strong>Ingelogd als ${user.label}:</strong> deze stakeholder ziet alleen de eigen disciplinegebonden informatie en basiscommunicatie. Extra functies zijn beperkt.</div>`;
+}
+function render(){
+  renderShell();
+  const c=document.getElementById("content");
+  let body="";
+  if(state.tab==="Overzicht") body=renderOverview();
+  else if(state.tab==="Gordon-domeinen") body=renderGordon();
+  else if(state.tab==="Geschiedenis") body=renderHistory();
+  else if(state.tab==="Communicatie") body=renderCommunication();
+  else if(state.tab==="Taken") body=renderTasks();
+  else body=renderIdeas();
+  c.innerHTML=accessNotice()+body;
+}
+render();
+</script>
+</body>
+</html>
